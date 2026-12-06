@@ -1,0 +1,27 @@
+services:
+  web:
+    build: ./flask
+    image: flask-app:with-scalability
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+
+  redis:
+    build: ./redis
+    volumes: 
+     - my-storage:/data
+    command: redis-server --appendonly yes
+  
+  nginx: 
+   build: ./nginx
+   image: nginx_config
+   depends_on:
+    - web
+   ports:
+    - "5001:80"
+
+volumes:
+  my-storage:
+
